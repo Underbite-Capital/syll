@@ -1,0 +1,69 @@
+diff --git a/BUILDING.md b/BUILDING.md
+index fa21c21..f8787d3 100644
+--- a/BUILDING.md
++++ b/BUILDING.md
+@@ -15,7 +15,7 @@ make local
+ open ~/Downloads/VoiceInk.app
+ ```
+ 
+-`make local` prepares `whisper.xcframework` in `~/VoiceInk-Dependencies`, builds in `.local-build`, and copies `VoiceInk.app` to `~/Downloads`.
++`make local` prepares `whisper.xcframework` in `build/voiceink-core/VoiceInk-Dependencies` at the repository root, builds in `.local-build`, and copies `VoiceInk.app` to `~/Downloads`.
+ 
+ It uses `LocalBuild.xcconfig`, `VoiceInk.local.entitlements`, and the `LOCAL_BUILD` Swift flag. Without an override, it uses the only available Apple Development identity or falls back to ad-hoc signing when none or multiple are found.
+ 
+@@ -42,7 +42,7 @@ Local builds do not include iCloud dictionary sync or automatic updates. Ad-hoc
+ - `make run` — launch `~/Downloads/VoiceInk.app`, or the first app found in DerivedData
+ - `make release` — create the signed release package
+ - `make release-setup` — configure release notarization credentials
+-- `make clean` — remove `~/VoiceInk-Dependencies`
++- `make clean` — remove `build/voiceink-core/VoiceInk-Dependencies`
+ - `make help` — list all commands
+ 
+ ## Build with Xcode
+diff --git a/Makefile b/Makefile
+index aca11b9..fcaac01 100644
+--- a/Makefile
++++ b/Makefile
+@@ -1,5 +1,6 @@
+-# Define a directory for dependencies in the user's home folder
+-DEPS_DIR := $(HOME)/VoiceInk-Dependencies
++# Dependencies live inside the ignored build directory at the repo root,
++# not in the user's home directory.
++DEPS_DIR := $(abspath $(CURDIR)/../build/voiceink-core/VoiceInk-Dependencies)
+ WHISPER_CPP_DIR := $(DEPS_DIR)/whisper.cpp
+ FRAMEWORK_PATH := $(WHISPER_CPP_DIR)/build-apple/whisper.xcframework
+ LOCAL_DERIVED_DATA := $(CURDIR)/.local-build
+diff --git a/VoiceInk.xcodeproj/project.pbxproj b/VoiceInk.xcodeproj/project.pbxproj
+index 73edd5a..e8b85c5 100644
+--- a/VoiceInk.xcodeproj/project.pbxproj
++++ b/VoiceInk.xcodeproj/project.pbxproj
+@@ -85,7 +85,7 @@
+ 		E11473C32CBE0F0B00318EE4 /* VoiceInkTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoiceInkTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		E11473CD2CBE0F0B00318EE4 /* VoiceInkUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = VoiceInkUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+ 		E161D4A02F41ECB90086F83D /* CloudKit.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = CloudKit.framework; path = System/Library/Frameworks/CloudKit.framework; sourceTree = SDKROOT; };
+-		E1A0BD052EB1E7B800266859 /* whisper.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = whisper.xcframework; path = "$(HOME)/VoiceInk-Dependencies/whisper.cpp/build-apple/whisper.xcframework"; sourceTree = "<group>"; };
++		E1A0BD052EB1E7B800266859 /* whisper.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = whisper.xcframework; path = "../build/voiceink-core/VoiceInk-Dependencies/whisper.cpp/build-apple/whisper.xcframework"; sourceTree = "<group>"; };
+ 		E1B2DCAA2E3DE70A008DFD68 /* whisper.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = whisper.xcframework; path = "../whisper.cpp/build-apple/whisper.xcframework"; sourceTree = "<group>"; };
+ 		E1CE28772E4336150082B758 /* whisper.xcframework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.xcframework; name = whisper.xcframework; path = "../build-apple/whisper.xcframework"; sourceTree = "<group>"; };
+ 		E1FA00012FA7000000000001 /* VoiceInkRefineXPC.xpc */ = {isa = PBXFileReference; explicitFileType = "wrapper.xpc-service"; includeInIndex = 0; path = VoiceInkRefineXPC.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+diff --git a/scripts/release.sh b/scripts/release.sh
+index 7766d22..8af1a30 100755
+--- a/scripts/release.sh
++++ b/scripts/release.sh
+@@ -5,6 +5,7 @@ IFS=$'\n\t'
+ 
+ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+ REPO_ROOT="$(cd "$SCRIPT_DIR/.." && pwd)"
++WORKSPACE_ROOT="$(cd "$SCRIPT_DIR/../.." && pwd)"
+ 
+ PROJECT_PATH="$REPO_ROOT/VoiceInk.xcodeproj"
+ SCHEME="VoiceInk"
+@@ -13,7 +14,7 @@ DMG_ASSET_DIR="$REPO_ROOT/release/dmg"
+ DMG_LAYOUT="$DMG_ASSET_DIR/layout.conf"
+ DMG_BACKGROUND="$DMG_ASSET_DIR/background.tiff"
+ DMG_VOLUME_ICON="$DMG_ASSET_DIR/volume-icon.icns"
+-WHISPER_FRAMEWORK="${VOICEINK_WHISPER_FRAMEWORK:-$HOME/VoiceInk-Dependencies/whisper.cpp/build-apple/whisper.xcframework}"
++WHISPER_FRAMEWORK="${VOICEINK_WHISPER_FRAMEWORK:-$WORKSPACE_ROOT/build/voiceink-core/VoiceInk-Dependencies/whisper.cpp/build-apple/whisper.xcframework}"
+ 
+ DEVELOPER_IDENTITY="${VOICEINK_DEVELOPER_IDENTITY:-Developer ID Application: Prakash Joshi (V6J6A3VWY2)}"
+ NOTARY_PROFILE="${VOICEINK_NOTARY_PROFILE:-VoiceInk-Notarization}"

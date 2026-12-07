@@ -62,6 +62,7 @@ def main() -> int:
     args = parser.parse_args()
 
     validate_patch_syntax("patches/core.patch")
+    validate_patch_syntax("patches/syll-deps-path.patch")
     validate_patch_syntax("patches/syll-branding.patch")
     validate_patch_syntax("patches/syll-recovery.patch", recount=True)
     validate_patch_syntax("patches/syll-shell-structural.patch", recount=True)

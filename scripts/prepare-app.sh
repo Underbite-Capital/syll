@@ -113,6 +113,8 @@ fi
 cp -R "$ROOT_DIR/overlays/core/." "$APP_DIR/"
 git -C "$APP_DIR" apply --check "$ROOT_DIR/patches/core.patch"
 git -C "$APP_DIR" apply "$ROOT_DIR/patches/core.patch"
+git -C "$APP_DIR" apply --check "$ROOT_DIR/patches/syll-deps-path.patch"
+git -C "$APP_DIR" apply "$ROOT_DIR/patches/syll-deps-path.patch"
 git -C "$APP_DIR" apply --check "$ROOT_DIR/patches/syll-branding.patch"
 git -C "$APP_DIR" apply "$ROOT_DIR/patches/syll-branding.patch"
 git -C "$APP_DIR" apply --recount --check "$ROOT_DIR/patches/syll-recovery.patch"
